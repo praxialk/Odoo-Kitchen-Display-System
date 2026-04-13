@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── Root ─── -->
+    <menuitem id="menu_kds_root"
+              name="Kitchen Display"
+              sequence="55"
+              web_icon="kds_display,static/description/icon.png"/>
+
+    <!-- ─── Sections ─── -->
+    <menuitem id="menu_kds_orders"
+              name="Orders"
+              parent="menu_kds_root"
+              sequence="10"/>
+
+    <menuitem id="menu_kds_config"
+              name="Configuration"
+              parent="menu_kds_root"
+              sequence="99"/>
+
+    <!-- ─── Orders ─── -->
+    <menuitem id="menu_kds_order_active"
+              name="Active Orders"
+              parent="menu_kds_orders"
+              action="action_kds_order_active"
+              sequence="10"/>
+
+    <menuitem id="menu_kds_order_all"
+              name="All Orders"
+              parent="menu_kds_orders"
+              action="action_kds_order_all"
+              sequence="20"/>
+
+    <!-- ─── Configuration ─── -->
+    <menuitem id="menu_kds_display"
+              name="Display Devices"
+              parent="menu_kds_config"
+              action="action_kds_display"
+              sequence="10"/>
+
+</odoo>

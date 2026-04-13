@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_kds_display_user,kds.display.user,model_kds_display,group_kds_user,1,0,0,0
+access_kds_display_manager,kds.display.manager,model_kds_display,group_kds_manager,1,1,1,1
+access_kds_order_user,kds.order.user,model_kds_order,group_kds_user,1,1,1,0
+access_kds_order_manager,kds.order.manager,model_kds_order,group_kds_manager,1,1,1,1
+access_kds_order_line_user,kds.order.line.user,model_kds_order_line,group_kds_user,1,1,1,0
+access_kds_order_line_manager,kds.order.line.manager,model_kds_order_line,group_kds_manager,1,1,1,1

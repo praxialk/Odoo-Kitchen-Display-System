@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── Display Form ─── -->
+    <record id="view_kds_display_form" model="ir.ui.view">
+        <field name="name">kds.display.form</field>
+        <field name="model">kds.display</field>
+        <field name="arch" type="xml">
+            <form string="Display Device">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-fire"
+                                type="object" name="action_view_active_orders">
+                            <field name="active_order_count" widget="statinfo"
+                                   string="Active"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-list-ol"
+                                type="object" name="action_view_all_orders">
+                            <field name="order_count" widget="statinfo"
+                                   string="Total Orders"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-clock-o"
+                                type="object" name="action_view_all_orders">
+                            <field name="avg_prep_display" widget="statinfo"
+                                   string="Avg Prep"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Hot Kitchen Screen"/>
+                        </h1>
+                        <h4>
+                            <field name="location"/>
+                        </h4>
+                    </div>
+                    <group>
+                        <group string="Network">
+                            <field name="ip_address" placeholder="192.168.1.100"/>
+                            <field name="port"/>
+                            <field name="access_token" readonly="1"/>
+                            <button name="action_regenerate_token" type="object"
+                                    string="Regenerate Token" class="btn-sm btn-secondary"
+                                    confirm="This will invalidate the current display URL. Continue?"/>
+                        </group>
+                        <group string="Alert Thresholds">
+                            <field name="warning_minutes"/>
+                            <field name="critical_minutes"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Auto-clear">
+                            <field name="auto_clear"/>
+                            <field name="auto_clear_minutes"
+                                   invisible="not auto_clear"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Active Orders" name="active_orders">
+                            <field name="order_ids"
+                                   domain="[('state', 'in', ('pending', 'in_progress'))]"
+                                   readonly="1">
+                                <list decoration-info="state == 'in_progress'"
+                                      decoration-muted="state == 'pending'">
+                                    <field name="name"/>
+                                    <field name="order_reference"/>
+                                    <field name="table_number"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="progress" string="Progress"/>
+                                    <field name="elapsed_display" string="Elapsed"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'in_progress'"
+                                           decoration-muted="state == 'pending'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal notes…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── Display List ─── -->
+    <record id="view_kds_display_list" model="ir.ui.view">
+        <field name="name">kds.display.list</field>
+        <field name="model">kds.display</field>
+        <field name="arch" type="xml">
+            <list string="Display Devices"
+                  decoration-muted="not active">
+                <field name="name"/>
+                <field name="location"/>
+                <field name="ip_address"/>
+                <field name="port"/>
+                <field name="active_order_count" string="Active Orders"/>
+                <field name="avg_prep_display" string="Avg Prep"/>
+                <field name="warning_minutes" optional="hide"/>
+                <field name="critical_minutes" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ─── Display Kanban ─── -->
+    <record id="view_kds_display_kanban" model="ir.ui.view">
+        <field name="name">kds.display.kanban</field>
+        <field name="model">kds.display</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="location"/>
+                <field name="ip_address"/>
+                <field name="port"/>
+                <field name="active_order_count"/>
+                <field name="avg_prep_display"/>
+                <field name="active"/>
+                <templates>
+                    <t t-name="card">
+                        <widget name="web_ribbon" title="Archived"
+                                bg_color="text-bg-danger" invisible="active"/>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong class="fs-5"><field name="name"/></strong>
+                                <div class="text-muted small">
+                                    <field name="location"/>
+                                </div>
+                            </div>
+                            <span class="badge text-bg-dark">
+                                <i class="fa fa-server me-1"/>
+                                <field name="ip_address"/>:<field name="port"/>
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2 mt-2">
+                            <span class="badge text-bg-danger">
+                                <i class="fa fa-fire me-1"/>
+                                <field name="active_order_count"/> Active
+                            </span>
+                            <span class="badge text-bg-secondary">
+                                <i class="fa fa-clock-o me-1"/>
+                                Avg: <field name="avg_prep_display"/>
+                            </span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ─── Display Search ─── -->
+    <record id="view_kds_display_search" model="ir.ui.view">
+        <field name="name">kds.display.search</field>
+        <field name="model">kds.display</field>
+        <field name="arch" type="xml">
+            <search string="Search Displays">
+                <field name="name"/>
+                <field name="ip_address"/>
+                <separator/>
+                <filter string="Has Active Orders" name="has_orders"
+                        domain="[('active_order_count', '&gt;', 0)]"/>
+                <filter string="Archived" name="archived"
+                        domain="[('active', '=', False)]"/>
+                <group name="group_by">
+                    <filter string="Location" name="group_location"
+                            context="{'group_by': 'location'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ─── Display Action ─── -->
+    <record id="action_kds_display" model="ir.actions.act_window">
+        <field name="name">Display Devices</field>
+        <field name="res_model">kds.display</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_kds_display_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure your first display device
+            </p>
+            <p>Add a KDS display to start routing kitchen orders to the screen.</p>
+        </field>
+    </record>
+
+</odoo>

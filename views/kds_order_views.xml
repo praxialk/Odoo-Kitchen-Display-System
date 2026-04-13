@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── Order Form ─── -->
+    <record id="view_kds_order_form" model="ir.ui.view">
+        <field name="name">kds.order.form</field>
+        <field name="model">kds.order</field>
+        <field name="arch" type="xml">
+            <form string="Kitchen Order">
+                <header>
+                    <button name="action_start" type="object"
+                            string="Start Preparation" class="oe_highlight"
+                            invisible="state != 'pending'"/>
+                    <button name="action_complete" type="object"
+                            string="Mark as Done" class="oe_highlight"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel"
+                            invisible="state in ('done', 'cancelled')"
+                            confirm="Cancel this order?"/>
+                    <button name="action_reset" type="object"
+                            string="Reset to Pending"
+                            invisible="state not in ('cancelled', 'done')"
+                            groups="kds_display.group_kds_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-list" type="object"
+                                name="action_complete">
+                            <field name="progress" widget="statinfo" string="Progress"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Order"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <h4>
+                            <field name="order_reference"
+                                   placeholder="Source order reference…"/>
+                        </h4>
+                    </div>
+                    <group>
+                        <group string="Order Details">
+                            <field name="display_id"/>
+                            <field name="table_number"/>
+                            <field name="waiter"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="received_at" readonly="1"/>
+                            <field name="started_at" readonly="1"/>
+                            <field name="completed_at" readonly="1"/>
+                            <field name="elapsed_display" string="Elapsed Time"/>
+                            <field name="alert_level" widget="badge"
+                                   decoration-warning="alert_level == 'warning'"
+                                   decoration-danger="alert_level == 'critical'"
+                                   decoration-success="alert_level == 'normal'"/>
+                        </group>
+                    </group>
+                    <separator string="Customer Note"/>
+                    <field name="customer_note" placeholder="Special requests or allergies…"/>
+                    <separator string="Order Items"/>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_image" widget="image" nolabel="1"
+                                   width="40"
+                                   options="{'size': [40, 40], 'img_class': 'rounded'}"/>
+                            <field name="product_id"/>
+                            <field name="product_name" readonly="1"/>
+                            <field name="quantity"/>
+                            <field name="uom_name" readonly="1" optional="show"/>
+                            <field name="customer_note"/>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'in_progress'"
+                                   decoration-success="state == 'done'"
+                                   decoration-muted="state == 'pending'"/>
+                            <field name="prep_duration_seconds" string="Prep (s)"
+                                   optional="hide" readonly="1"/>
+                            <button name="action_start_line" type="object"
+                                    string="Start" icon="fa-play"
+                                    invisible="state != 'pending'"/>
+                            <button name="action_done_line" type="object"
+                                    string="Done" icon="fa-check"
+                                    invisible="state != 'in_progress'"/>
+                            <button name="action_undo_line" type="object"
+                                    string="Undo" icon="fa-undo"
+                                    invisible="state != 'done'"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── Order List ─── -->
+    <record id="view_kds_order_list" model="ir.ui.view">
+        <field name="name">kds.order.list</field>
+        <field name="model">kds.order</field>
+        <field name="arch" type="xml">
+            <list string="Kitchen Orders"
+                  decoration-success="state == 'done'"
+                  decoration-info="state == 'in_progress'"
+                  decoration-warning="alert_level == 'warning'"
+                  decoration-danger="alert_level == 'critical'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name" string="Ref"/>
+                <field name="order_reference" string="Source"/>
+                <field name="display_id"/>
+                <field name="table_number"/>
+                <field name="priority" widget="priority"/>
+                <field name="progress" string="Items"/>
+                <field name="elapsed_display" string="Elapsed"/>
+                <field name="received_at" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state in ('pending', 'cancelled')"/>
+                <field name="alert_level" widget="badge"
+                       decoration-warning="alert_level == 'warning'"
+                       decoration-danger="alert_level == 'critical'"
+                       decoration-success="alert_level == 'normal'"/>
+                <button name="action_start" type="object" string="Start"
+                        icon="fa-play" invisible="state != 'pending'"/>
+                <button name="action_complete" type="object" string="Done"
+                        icon="fa-check" invisible="state != 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ─── Order Kanban ─── -->
+    <record id="view_kds_order_kanban" model="ir.ui.view">
+        <field name="name">kds.order.kanban</field>
+        <field name="model">kds.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="order_reference"/>
+                <field name="display_id"/>
+                <field name="table_number"/>
+                <field name="waiter"/>
+                <field name="priority"/>
+                <field name="state"/>
+                <field name="alert_level"/>
+                <field name="elapsed_display"/>
+                <field name="progress"/>
+                <field name="line_count"/>
+                <field name="done_line_count"/>
+                <field name="customer_note"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <strong><field name="name"/></strong>
+                                <span class="ms-2 text-muted small">
+                                    <field name="order_reference"/>
+                                </span>
+                            </div>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <div class="d-flex gap-2 mb-1">
+                            <span invisible="not table_number">
+                                <i class="fa fa-cutlery me-1 text-muted"/>
+                                Table <field name="table_number"/>
+                            </span>
+                            <span invisible="not waiter">
+                                <i class="fa fa-user me-1 text-muted"/>
+                                <field name="waiter"/>
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="badge text-bg-secondary">
+                                <i class="fa fa-list me-1"/>
+                                <field name="progress"/>
+                            </span>
+                            <span class="badge"
+                                  t-attf-class="badge #{record.alert_level.raw_value == 'critical' and 'text-bg-danger' or record.alert_level.raw_value == 'warning' and 'text-bg-warning' or 'text-bg-success'}">
+                                <i class="fa fa-clock-o me-1"/>
+                                <field name="elapsed_display"/>
+                            </span>
+                        </div>
+                        <div class="mt-1 text-muted small fst-italic"
+                             invisible="not customer_note">
+                            <field name="customer_note"/>
+                        </div>
+                        <div class="mt-2 d-flex gap-1 justify-content-end">
+                            <button name="action_start" type="object"
+                                    class="btn btn-sm btn-primary"
+                                    invisible="state != 'pending'">
+                                <i class="fa fa-play me-1"/> Start
+                            </button>
+                            <button name="action_complete" type="object"
+                                    class="btn btn-sm btn-success"
+                                    invisible="state != 'in_progress'">
+                                <i class="fa fa-check me-1"/> Done
+                            </button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ─── Order Search ─── -->
+    <record id="view_kds_order_search" model="ir.ui.view">
+        <field name="name">kds.order.search</field>
+        <field name="model">kds.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Orders">
+                <field name="name" string="Ref"/>
+                <field name="order_reference" string="Source Order"/>
+                <field name="display_id"/>
+                <field name="table_number"/>
+                <separator/>
+                <filter string="Pending" name="pending"
+                        domain="[('state', '=', 'pending')]"/>
+                <filter string="In Progress" name="in_progress"
+                        domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Active" name="active"
+                        domain="[('state', 'in', ('pending', 'in_progress'))]"/>
+                <filter string="Done" name="done"
+                        domain="[('state', '=', 'done')]"/>
+                <filter string="Cancelled" name="cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Urgent" name="urgent"
+                        domain="[('priority', '=', '1')]"/>
+                <filter string="Overdue" name="overdue"
+                        domain="[('alert_level', 'in', ('warning', 'critical'))]"/>
+                <group name="group_by">
+                    <filter string="Display Device" name="group_display"
+                            context="{'group_by': 'display_id'}"/>
+                    <filter string="Status" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                    <filter string="Date" name="group_date"
+                            context="{'group_by': 'received_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ─── Order Action (all) ─── -->
+    <record id="action_kds_order_all" model="ir.actions.act_window">
+        <field name="name">All Orders</field>
+        <field name="res_model">kds.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_kds_order_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No kitchen orders yet
+            </p>
+            <p>Create an order and assign it to a display device.</p>
+        </field>
+    </record>
+
+    <!-- ─── Order Action (active only) ─── -->
+    <record id="action_kds_order_active" model="ir.actions.act_window">
+        <field name="name">Active Orders</field>
+        <field name="res_model">kds.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_kds_order_search"/>
+        <field name="domain">[('state', 'in', ('pending', 'in_progress'))]</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No active orders
+            </p>
+            <p>All caught up — the kitchen is clear!</p>
+        </field>
+    </record>
+
+</odoo>
